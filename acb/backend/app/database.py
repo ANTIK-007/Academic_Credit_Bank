@@ -7,6 +7,9 @@ from dotenv import load_dotenv
 from pymongo import MongoClient, ASCENDING, ReturnDocument
 
 load_dotenv()
+
+# The connection string comes from backend/.env (local) or Render's Environment tab (deployed).
+# Never write the password in this file.
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 DB_NAME = os.getenv("DB_NAME", "academic_credit_bank")
 USE_MOCK = os.getenv("USE_MOCK_DB", "false").lower() == "true"
@@ -15,7 +18,7 @@ if USE_MOCK:
     import mongomock
     client = mongomock.MongoClient()
 else:
-    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
+    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=8000)
 
 db = client[DB_NAME]
 users = db["user_master"]        # D1
@@ -42,6 +45,8 @@ def init_indexes():
 def ping() -> bool:
     try:
         client.admin.command("ping")
+        print("Connected to MongoDB successfully")
         return True
-    except Exception:
+    except Exception as e:
+        print("MONGO ERROR:", repr(e))   # shows the real reason in the terminal / Render log
         return False
