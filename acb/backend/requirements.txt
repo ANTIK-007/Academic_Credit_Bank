@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pymongo
+PyJWT
+python-multipart
+python-dotenv
+pydantic[email]
+mongomock

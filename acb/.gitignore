@@ -1,0 +1,31 @@
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+coverage/
+
+# Uploaded user files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs and local OS files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
