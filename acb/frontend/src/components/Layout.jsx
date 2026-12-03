@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, FilePlus2, ListChecks, ArrowLeftRight, Building2, ShieldCheck, BarChart3, LogOut, Menu, X, Landmark } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/common";
 import { cn } from "@/lib/utils";
 
 const NAV = {
@@ -80,7 +81,7 @@ export default function Layout() {
       <main className="grid-paper min-w-0 p-4 sm:p-8">
         <AnimatePresence mode="wait">
           <motion.div key={loc.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mx-auto max-w-6xl">
-            <Outlet />
+            <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

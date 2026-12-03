@@ -2,18 +2,20 @@
 FR-2 Enter Claim | FR-3 Validate (2.2.1-2.2.4) | FR-4 Store | FR-5 Generate Claim ID | FR-6 Track
 FR-9 Transfer / Redemption | FR-10 Update Credit Balance
 """
-import os, uuid
+import os
+import uuid
 from datetime import datetime
 from typing import Literal, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from bson.binary import Binary
 from pymongo.errors import DuplicateKeyError
-from ..database import credits, transfers, next_seq
+from ..database import credits, transfers, documents, next_seq
 from ..security import require
-from ..utils import now_iso, clean, clean_many, balance_for, UPLOAD_DIR
+from ..utils import now_iso, clean, clean_many, balance_for
 
 router = APIRouter(prefix="/student", tags=["Student"])
-ALLOWED_EXT = {".pdf", ".png", ".jpg", ".jpeg"}
+ALLOWED_EXT = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 MAX_BYTES = 2 * 1024 * 1024
 
 
@@ -51,7 +53,7 @@ async def submit_claim(
     if credits_value.strip():
         try:
             credit_num = float(credits_value)
-            if not 0 < credit_num <= 12:
+            if not 0.5 <= credit_num <= 12:
                 problems.append("Credits must be between 0.5 and 12")
         except ValueError:
             problems.append("Credits must be a number")
@@ -87,8 +89,7 @@ async def submit_claim(
 
     # ---- 2.3 Store Claim --------------------------------------------------------
     fname = f"{uuid.uuid4().hex}{ext}"
-    with open(os.path.join(UPLOAD_DIR, fname), "wb") as f:
-        f.write(content)
+    documents.insert_one({"name": fname, "content_type": ALLOWED_EXT[ext], "data": Binary(content), "created_at": now_iso()})
     # ---- 2.4 Generate Claim ID --------------------------------------------------
     claim_id = f"ACB-{datetime.now().year}-{next_seq('claim'):05d}"
     doc = {
@@ -102,6 +103,7 @@ async def submit_claim(
     try:
         credits.insert_one(doc)
     except DuplicateKeyError:
+        documents.delete_one({"name": fname})
         raise HTTPException(500, "Could not generate a unique Claim ID. Please retry")
     steps.append({"id": "2.3", "name": "Store claim in Credit Master", "ok": True, "message": "Claim record saved"})
     steps.append({"id": "2.4", "name": "Generate Claim ID", "ok": True, "message": claim_id})

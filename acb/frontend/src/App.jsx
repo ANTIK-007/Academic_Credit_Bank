@@ -1,18 +1,21 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import Layout from "@/components/Layout";
 import { PageLoader } from "@/components/common";
 import Auth from "@/pages/Auth";
 import Landing from "@/pages/Landing";
-import StudentDashboard from "@/pages/student/Dashboard";
-import NewClaim from "@/pages/student/NewClaim";
-import MyClaims from "@/pages/student/MyClaims";
-import Transfer from "@/pages/student/Transfer";
-import InstitutionDashboard from "@/pages/institution/Dashboard";
-import SubmitCredits from "@/pages/institution/SubmitCredits";
-import AdminDashboard from "@/pages/admin/Dashboard";
-import Verification from "@/pages/admin/Verification";
-import Reports from "@/pages/admin/Reports";
+
+// Role pages are loaded on demand so visitors to the landing/login pages don't download charts and dashboards.
+const StudentDashboard = lazy(() => import("@/pages/student/Dashboard"));
+const NewClaim = lazy(() => import("@/pages/student/NewClaim"));
+const MyClaims = lazy(() => import("@/pages/student/MyClaims"));
+const Transfer = lazy(() => import("@/pages/student/Transfer"));
+const InstitutionDashboard = lazy(() => import("@/pages/institution/Dashboard"));
+const SubmitCredits = lazy(() => import("@/pages/institution/SubmitCredits"));
+const AdminDashboard = lazy(() => import("@/pages/admin/Dashboard"));
+const Verification = lazy(() => import("@/pages/admin/Verification"));
+const Reports = lazy(() => import("@/pages/admin/Reports"));
 
 function Guard({ role, children }) {
   const { user } = useAuth();

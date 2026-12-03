@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Search, Loader2, FileText, ExternalLink } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, fileUrl } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
-import { Table, THead, TR, TH, TD } from "@/components/ui/table";
+import { Table, THead, TH, TD } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PageHeader, EmptyState, Timeline, PageLoader } from "@/components/common";
 import { fmtDate } from "@/lib/utils";
@@ -76,7 +76,7 @@ export default function MyClaims() {
                 <p className="text-sm">Balance now <span className="font-display text-lg font-extrabold">{detail.balance.available}</span> credits</p>
               </div>
               <Timeline items={detail.timeline} />
-              {detail.claim.document_url && <a href={detail.claim.document_url} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-success hover:underline"><FileText className="size-4" />{detail.claim.document_name}<ExternalLink className="size-3" /></a>}
+              {detail.claim.document_url && <a href={fileUrl(detail.claim.document_url)} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-success hover:underline"><FileText className="size-4" />{detail.claim.document_name}<ExternalLink className="size-3" /></a>}
             </>
           )}
         </DialogContent>
