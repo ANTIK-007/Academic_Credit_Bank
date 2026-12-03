@@ -13,13 +13,11 @@ The site opens on a public landing page (`/`); sign in at `/login`.
 
 ## 2. Connect the database (pick ONE)
 
-**A. Local MongoDB (default).** Install MongoDB Community, make sure the service is running
-(Windows: it starts automatically; macOS: `brew services start mongodb-community`; Linux: `sudo systemctl start mongod`).
-Nothing else to do: `backend/.env` already points to `mongodb://localhost:27017`.
 
-**B. Docker.** From this folder run `docker compose up -d`. MongoDB is then on `localhost:27017`.
 
-**C. MongoDB Atlas (cloud).** Create a free cluster, add a database user, allow your IP, copy the connection string, and put it in `backend/.env`:
+**A. Docker.** From this folder run `docker compose up -d`. MongoDB is then on `localhost:27017`.
+
+**B. MongoDB Atlas (cloud).** Create a free cluster, add a database user, allow your IP, copy the connection string, and put it in `backend/.env`:
 ```
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net
 ```

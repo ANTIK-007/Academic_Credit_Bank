@@ -10,7 +10,7 @@ load_dotenv()
 
 # The connection string comes from backend/.env (local) or Render's Environment tab (deployed).
 # Never write the password in this file.
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://antikmondal123_db_user:<db_password>@cluster0.d2lfrhz.mongodb.net/")
 DB_NAME = os.getenv("DB_NAME", "academic_credit_bank")
 USE_MOCK = os.getenv("USE_MOCK_DB", "false").lower() == "true"
 
