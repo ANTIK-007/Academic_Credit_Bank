@@ -1,0 +1,27 @@
+# Render Blueprint: New > Blueprint > pick this repo. Fill MONGO_URI and CORS_ORIGINS when prompted.
+services:
+  - type: web
+    name: acb-backend
+    runtime: python
+    rootDir: acb/backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: MONGO_URI          # mongodb+srv://<user>:<password>@<cluster>/?retryWrites=true&w=majority
+        sync: false
+      - key: CORS_ORIGINS       # https://<your-app>.vercel.app  (no trailing slash; comma-separate several)
+        sync: false
+      - key: CORS_ORIGIN_REGEX  # optional, e.g. https://<your-app>-.*\.vercel\.app for preview deploys
+        sync: false
+      - key: DB_NAME
+        value: academic_credit_bank
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO
+        value: "true"
+      - key: USE_MOCK_DB
+        value: "false"

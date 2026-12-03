@@ -7,8 +7,8 @@ The site opens on a public landing page (`/`); sign in at `/login`.
 ## 1. Prerequisites
 | Tool | Version | Check |
 |---|---|---|
-| Node.js | 18 or newer | `node -v` |
-| Python | 3.10 or newer | `python --version` |
+| Node.js | 20.19 or newer | `node -v` |
+| Python | 3.10 or newer (3.12 recommended) | `python --version` |
 | MongoDB | 6 or newer (Community or Atlas) | `mongosh --version` |
 
 ## 2. Connect the database (pick ONE)
@@ -85,9 +85,21 @@ Each SRS error case (invalid input, duplicate, insufficient balance, unknown Cla
 backend/app/  main.py database.py security.py utils.py seed.py routers/{auth,student,institution,admin}.py
 frontend/src/ components/ui (shadcn-style) · components/{Layout,common} · pages/{Landing,Auth,student,institution,admin}
 ```
-Uploaded supporting documents are stored in `backend/uploads/`.
+Uploaded supporting documents are stored in MongoDB (`documents` collection) and served at `/uploads/<file>`, so they survive Render redeploys.
+
+## 9. Deploy (MongoDB Atlas + Render + Vercel)
+1. **MongoDB Atlas**: create a cluster and a database user. In *Network Access* allow `0.0.0.0/0` (Render has no fixed IP on the free plan). Copy the `mongodb+srv://...` string; URL-encode special characters in the password.
+2. **Render (backend)**: *New > Blueprint* and pick this repo (uses `render.yaml` at the repo root), or create a Web Service by hand with
+   root directory `acb/backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`.
+   Set `MONGO_URI`, `JWT_SECRET` (long random string), and `CORS_ORIGINS=https://<your-app>.vercel.app` (no trailing slash).
+3. **Vercel (frontend)**: import the repo, set *Root Directory* to `acb/frontend` (framework: Vite), and add the environment variable
+   `VITE_API_URL=https://<your-backend>.onrender.com` (no trailing slash). `vercel.json` makes page refreshes on deep links work.
+4. After Vercel gives you the final URL, make sure it is in Render's `CORS_ORIGINS`, then redeploy the backend.
+
+Note: the free Render plan sleeps when idle; the first request after a pause can take ~30-60 s.
 
 ## Troubleshooting
 - *"Cannot reach MongoDB"* on backend start: MongoDB is not running or `MONGO_URI` is wrong.
-- *Network error in the UI*: backend is not running on port 8000.
+- *Network error in the UI*: locally, the backend is not running on port 8000; on Vercel, `VITE_API_URL` is missing/wrong or the Vercel URL is not in `CORS_ORIGINS`.
+- *`npm install` ERESOLVE on Vercel*: fixed; `@vitejs/plugin-react` is now v6, which supports Vite 8.
 - *Port in use*: change `--port` for uvicorn and the proxy target in `frontend/vite.config.js`.

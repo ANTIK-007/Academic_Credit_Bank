@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Check, X, FileText, Loader2, PartyPopper } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, fileUrl } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ export default function Verification() {
                     <div><dt className="text-xs text-muted-foreground">Student</dt><dd className="font-semibold">{c.student_name}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Submitted</dt><dd className="font-semibold">{fmtDate(c.created_at)}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Term</dt><dd className="font-semibold">{c.semester} · {c.academic_year}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Document</dt><dd>{c.document_url ? <a href={c.document_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-success hover:underline"><FileText className="size-3.5" />{c.document_type}</a> : <Badge variant="muted">{c.document_type || "Sample"}</Badge>}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Document</dt><dd>{c.document_url ? <a href={fileUrl(c.document_url)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-success hover:underline"><FileText className="size-3.5" />{c.document_type}</a> : <Badge variant="muted">{c.document_type || "Sample"}</Badge>}</dd></div>
                   </dl>
                   {c.description && <p className="mt-3 rounded-md bg-secondary p-2.5 text-sm text-muted-foreground">{c.description}</p>}
                   <div className="mt-auto flex gap-2 pt-5">
