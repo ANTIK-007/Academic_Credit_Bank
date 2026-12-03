@@ -1,10 +1,19 @@
-import os, time, hmac, hashlib, secrets
+import hashlib
+import hmac
+import logging
+import os
+import secrets
+import time
+
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from .database import users
 
-SECRET = os.getenv("JWT_SECRET", "dev-secret-change-me-please-32-bytes-minimum")
+SECRET = os.getenv("JWT_SECRET", "").strip()
+if len(SECRET) < 32 or SECRET.startswith("change-this"):
+    logging.getLogger("acb.security").warning("JWT_SECRET is missing or weak. Set a long random JWT_SECRET in production.")
+    SECRET = SECRET if len(SECRET) >= 32 else "dev-secret-change-me-please-32-bytes-minimum"
 ALGO = "HS256"
 EXPIRE_SECONDS = 8 * 3600
 bearer = HTTPBearer(auto_error=False)

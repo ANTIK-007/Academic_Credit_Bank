@@ -1,4 +1,9 @@
-const BASE = "/api";
+// Local dev: leave VITE_API_URL unset and Vite proxies /api and /uploads to the backend.
+// Vercel: set VITE_API_URL to the Render backend URL, e.g. https://acb-backend.onrender.com
+const ORIGIN = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+const BASE = `${ORIGIN}/api`;
+/** Absolute URL for backend-served files such as claim documents ("/uploads/..."). */
+export const fileUrl = (path) => (path ? ORIGIN + path : path);
 export const getToken = () => localStorage.getItem("acb_token");
 
 async function request(path, { method = "GET", body, form } = {}) {
@@ -10,7 +15,7 @@ async function request(path, { method = "GET", body, form } = {}) {
   else if (body) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
   let res;
   try { res = await fetch(BASE + path, { method, headers, body: payload }); }
-  catch { throw new Error("Cannot reach the server. Is the backend running on port 8000?"); }
+  catch { throw new Error("Cannot reach the server. Please check your connection and try again."); }
   let data = null;
   try { data = await res.json(); } catch { /* empty body */ }
   if (!res.ok) {

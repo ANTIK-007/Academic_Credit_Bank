@@ -1,4 +1,5 @@
 """FR-8 Credit Verification (Process 3.0) | FR-10 Update balance | FR-11 Report Generation (Process 5.0)"""
+import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Literal, Optional
@@ -66,10 +67,10 @@ def report(report_type: Literal["credits", "transfers"] = "credits", status: Opt
     if status and status != "all":
         q["status"] = status
     if student:
-        rx = {"$regex": student.strip(), "$options": "i"}
+        rx = {"$regex": re.escape(student.strip()), "$options": "i"}
         q["$or"] = [{"student_name": rx}, {"student_id": rx}, {"student_email": rx}] if report_type == "credits" else [{"student_name": rx}, {"student_id": rx}]
     if institution and report_type == "credits":
-        q["institution_name"] = {"$regex": institution.strip(), "$options": "i"}
+        q["institution_name"] = {"$regex": re.escape(institution.strip()), "$options": "i"}
     rng = {}
     if date_from:
         rng["$gte"] = date_from
